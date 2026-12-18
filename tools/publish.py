@@ -59,11 +59,11 @@ def build(releases,download):
         (dest/'firmware').mkdir(parents=True,exist_ok=True)
         for f,b in data.items():(dest/f).write_bytes(b)
         for f in ['app.mjs','policy.mjs','restart.mjs','style.css']:
-            (dest/f).write_text(Path(f).read_text().replace('chat.29',version).replace('v29',ver))
+            (dest/f).write_text(Path(f).read_text().replace('1.0.0-chat.29',version).replace('v29',ver))
         shutil.copytree('vendor',dest/'vendor',dirs_exist_ok=True)
         shutil.copy('sykick-bot-hd.png',dest)
         h=Path('index.html').read_text()
-        h=h.replace('v29 · RC 1',tag.replace('-rc',' · RC ')).replace('chat.29',version).replace('v29',ver)
+        h=h.replace('v29 · RC 1',tag.replace('-rc',' · RC ')).replace('1.0.0-chat.29',version).replace('v29',ver)
         if '-rc' not in tag:h=h.replace('RELEASE CANDIDATE','STABLE').replace('This release candidate is awaiting hardware testing.','')
         notes=html.escape((records[tag].get('body') or '').strip().split('\n\n')[0].split('\r\n\r\n')[0][:1200])
         h=h.replace('Swipe down after startup and choose Face style for Classic, Playful or Futuristic.',notes)
