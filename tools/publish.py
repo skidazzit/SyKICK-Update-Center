@@ -63,12 +63,12 @@ def build(releases,download):
         shutil.copytree('vendor',dest/'vendor',dirs_exist_ok=True)
         shutil.copy('sykick-bot-hd.png',dest)
         h=Path('index.html').read_text()
-        h=h.replace('v29 · RC 1',tag.upper().replace('-RC',' · RC ')).replace('chat.29',version).replace('v29',ver)
+        h=h.replace('v29 · RC 1',tag.replace('-rc',' · RC ')).replace('chat.29',version).replace('v29',ver)
         if '-rc' not in tag:h=h.replace('RELEASE CANDIDATE','STABLE').replace('This release candidate is awaiting hardware testing.','')
-        notes=html.escape((records[tag].get('body') or '')[:1200])
+        notes=html.escape((records[tag].get('body') or '').strip().split('\n\n')[0].split('\r\n\r\n')[0][:1200])
         h=h.replace('Swipe down after startup and choose Face style for Classic, Playful or Futuristic.',notes)
         opts=''.join('<option value="'+t+'" '+('selected' if t==tag else '')+'>'+t+(' • Candidate' if '-rc' in t else ' • Stable')+'</option>' for t in tags)
-        nav='<label>Firmware release <select id="versions" style="font:inherit;padding:6px" onchange="location.href=this.value+&quot;/&quot;">'+opts+'</select></label>'
+        nav='<label>Firmware release <select id="versions" style="font:inherit;padding:8px;background:#142238;color:#ecf7ff;border:1px solid #52718b;border-radius:8px;margin:0 0 12px 6px" onchange="location.href=this.value+&quot;/&quot;">'+opts+'</select></label>'
         h=h.replace('<section aria-labelledby',nav+'<section aria-labelledby',1)
         (dest/'index.html').write_text(h.replace('location.href=this.value','location.href=\'../\'+this.value'))
         if tag==tags[0]:
