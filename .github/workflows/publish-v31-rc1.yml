@@ -1,0 +1,31 @@
+name: Release SyKICK Chatbot v31 RC1
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-v31-rc1.yml]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1691774dc7a00578a5ca7b6a8c8c23e652d344cc
+          persist-credentials: false
+      - name: Verify archive and publish pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          echo '4918478dda437a2f7148a8305c6e37d30af76173c2a3c31cc4b7579c76c60099  SyKICK-Web.zip' | sha256sum -c -
+          unzip -tq SyKICK-Web.zip
+          cat > "$RUNNER_TEMP/notes" <<'END'
+          The new SyKICK startup screen guides you through Wi-Fi and Xiaozhi pairing. Animated faces stay hidden until setup succeeds. Previously paired bots check their connection and activation automatically.
+
+          Firmware **1.0.0-chat.31** for the original Waveshare ESP32-S3 Touch AMOLED 1.75 (16 MB), excluding 1.75C. The firmware build and 102 host tests passed. Physical board testing is pending.
+
+          [Open the USB updater](https://skidazzit.github.io/SyKICK-Update-Center/) in desktop Chrome or Edge. Select **v31-rc1** and choose **Update existing SyKICK Chatbot** to keep settings. The setup manual is included in SyKICK-Web.zip.
+          END
+          gh release create v31-rc1 SyKICK-Web.zip --repo "$GITHUB_REPOSITORY" --target 3a7fec5f3e929e6476087dfbd96d27a061b93e4e --prerelease --title 'SyKICK Chatbot v31 RC1' --notes-file "$RUNNER_TEMP/notes"
+          gh release view v31-rc1 --repo "$GITHUB_REPOSITORY" --json assets,isPrerelease,url --jq '.'
