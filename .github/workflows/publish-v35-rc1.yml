@@ -1,0 +1,31 @@
+name: Release SyKICK Chatbot v35 RC1
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publish-v35-rc1.yml]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3bedb205389ff83be38e344230dec4a8f199e40a
+          persist-credentials: false
+      - name: Verify and publish v35 RC1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          echo '8592c28d12cc66723a5f4a272d7346239795d6371186aaa2970555c3b9dea165  SyKICK-Web.zip' | sha256sum -c -
+          unzip -tq SyKICK-Web.zip
+          cat > "$RUNNER_TEMP/notes" <<'END'
+          A small **© SQTech** credit now appears beneath the SyKICK logo during startup, Wi-Fi setup and Xiaozhi pairing.
+
+          Firmware **1.0.0-chat.35** for the original Waveshare ESP32-S3 Touch AMOLED 1.75 (16 MB), excluding 1.75C. All 102 host tests passed. Hardware testing is pending.
+
+          [Open the USB updater](https://skidazzit.github.io/SyKICK-Update-Center/) in desktop Chrome or Edge. Select **v35-rc1** and choose **Update existing SyKICK Chatbot** to keep settings. The setup manual is included in SyKICK-Web.zip.
+          END
+          gh release create v35-rc1 SyKICK-Web.zip --repo "$GITHUB_REPOSITORY" --target 159cf22f053a977a474010b6e0d73d7d4fe8a3fe --prerelease --title 'SyKICK Chatbot v35 RC1' --notes-file "$RUNNER_TEMP/notes"
+          gh release view v35-rc1 --repo "$GITHUB_REPOSITORY" --json assets,isPrerelease,url
